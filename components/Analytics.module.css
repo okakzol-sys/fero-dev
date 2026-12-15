@@ -1,0 +1,8 @@
+.root { position: fixed; z-index: 1000; bottom: 14px; left: 14px; max-width: calc(100vw - 28px); }
+.panel { width: 365px; max-width: 100%; padding: 16px; background: #151925; border: 1px solid #ffffff30; border-radius: 15px; color: #fff; box-shadow: 0 10px 40px #0009; font-size: 14px; }
+.panel p { margin: 8px 0 12px; color: #d4d9e5; }
+.panel a { color: #aebfff; text-decoration: underline; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions button, .settings { color: #fff; background: #242a3a; border: 1px solid #ffffff45; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+.actions button { flex: 1; }
+.settings { background: #151925; }

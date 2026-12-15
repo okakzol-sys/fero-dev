@@ -3,6 +3,7 @@ import { site, tr } from "@/lib/config";
 import { language, origin } from "@/lib/server";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import Analytics from "@/components/Analytics";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await language(),
@@ -37,9 +38,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 export default async function Layout({ children }: { children: React.ReactNode }) {
+  const lang = await language();
   return (
-    <html lang={await language()}>
-      <body>{children}</body>
+    <html lang={lang}>
+      <body>{children}<Analytics initial={lang} /></body>
     </html>
   );
 }
