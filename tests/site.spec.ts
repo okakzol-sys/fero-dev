@@ -31,16 +31,14 @@ test("metadata, navigation and language", async ({ page, request }) => {
     await a.click();
     await expect(page).toHaveURL(new RegExp((await a.getAttribute("href"))! + "$"));
   }
-  await page.locator(".switch").click();
   await lang(page, "Кыргызча");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "ky");
-  await expect(page.locator("html")).toHaveClass("code");
+  await expect(page.locator(".switch")).toHaveCount(0);
   await lang(page, "English");
   await page.getByText("Calculate cost").click();
   await expect(page).toHaveURL(/#cost$/);
   await lang(page, "Русский");
-  await page.locator(".switch").click();
   await page.setViewportSize({ width: 320, height: 780 });
   await page.locator(".burger").click();
   await page.locator('nav a[href="#services"]').click();
@@ -186,55 +184,50 @@ test("contact validation and WhatsApp draft without sending", async ({ page }) =
 test("layout across breakpoints and languages", async ({ page }) => {
   for (const language of ["Русский", "Кыргызча", "English"]) {
     await lang(page, language);
-    for (const code of [false, true]) {
-      if (code) await page.locator(".switch").click();
-      for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
-        await page.setViewportSize({ width, height: 900 });
-        const result = await page.evaluate(() => {
-          const errors: string[] = [];
-          if (document.documentElement.scrollWidth > innerWidth) errors.push("document");
-          document
-            .querySelectorAll(
-              "h1,h2,h3,.options button,.service,.head,.btn,.devices .phone,.devices .monitor,.benefits,.assistant,.question,.faq button,.tabs button,.catalogue article,.summary,.cart,footer,.flow,.timeline",
+    for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const result = await page.evaluate(() => {
+        const errors: string[] = [];
+        if (document.documentElement.scrollWidth > innerWidth) errors.push("document");
+        document
+          .querySelectorAll(
+            "h1,h2,h3,.options button,.service,.head,.btn,.devices .phone,.devices .monitor,.benefits,.assistant,.question,.faq button,.tabs button,.catalogue article,.summary,.cart,footer,.flow,.timeline",
+          )
+          .forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (
+              r.width &&
+              (r.left < -1 ||
+                r.right > innerWidth + 1 ||
+                (!el.matches(".monitor,.phone") && el.scrollWidth > el.clientWidth + 3))
             )
-            .forEach((el) => {
-              const r = el.getBoundingClientRect();
-              if (
-                r.width &&
-                (r.left < -1 ||
-                  r.right > innerWidth + 1 ||
-                  (!el.matches(".monitor,.phone") && el.scrollWidth > el.clientWidth + 3))
-              )
-                errors.push(
-                  el.tagName +
-                    "." +
-                    el.className +
-                    ":" +
-                    [r.left, r.right, el.scrollWidth - el.clientWidth].join("/"),
-                );
-            });
-          // Measure actual text boxes. Tilted devices have intentionally floating badges.
-          if (innerWidth > 930) {
-            const range = document.createRange();
-            range.selectNodeContents(document.querySelector("h1")!);
-            const monitor = document.querySelector(".monitor")!.getBoundingClientRect();
-            const phone = document.querySelector(".phone")!.getBoundingClientRect();
-            for (const line of range.getClientRects()) {
-              if (line.width > 0 && (line.left < monitor.right || line.right > phone.left))
-                errors.push("heading hits a mockup");
-            }
+              errors.push(
+                el.tagName +
+                  "." +
+                  el.className +
+                  ":" +
+                  [r.left, r.right, el.scrollWidth - el.clientWidth].join("/"),
+              );
+          });
+        // Measure actual text boxes. Tilted devices have intentionally floating badges.
+        if (innerWidth > 930) {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector("h1")!);
+          const monitor = document.querySelector(".monitor")!.getBoundingClientRect();
+          const phone = document.querySelector(".phone")!.getBoundingClientRect();
+          for (const line of range.getClientRects()) {
+            if (line.width > 0 && (line.left < monitor.right || line.right > phone.left))
+              errors.push("heading hits a mockup");
           }
-          return errors;
-        });
-        expect.soft(result, language + " " + width + " " + code).toEqual([]);
-      }
-      if (code) await page.locator(".switch").click();
+        }
+        return errors;
+      });
+      expect.soft(result, language + " " + width).toEqual([]);
     }
   }
 });
-test("mobile demo, localized pricing, code and keyboard", async ({ page }) => {
+test("mobile demo, localized pricing and keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
-  await page.locator(".switch").click();
   const check = async () =>
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   for (const [locale, language] of [

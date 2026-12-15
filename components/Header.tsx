@@ -8,7 +8,6 @@ export default function Header({ change }: { change: (l: Lang) => void }) {
   const [time, setTime] = useState("––:––"),
     [menu, setMenu] = useState(false),
     [drop, setDrop] = useState(false),
-    [code, setCode] = useState(false),
     [active, setActive] = useState("home"),
     [stuck, setStuck] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -20,13 +19,6 @@ export default function Header({ change }: { change: (l: Lang) => void }) {
   function dismiss() {
     setMenu(false);
     setDrop(false);
-  }
-  function toggle(value: boolean) {
-    setCode(value);
-    document.documentElement.classList.toggle("code", value);
-    try {
-      localStorage.setItem("code", String(value));
-    } catch {}
   }
   useEffect(() => {
     const format = new Intl.DateTimeFormat("en-GB", {
@@ -40,7 +32,7 @@ export default function Header({ change }: { change: (l: Lang) => void }) {
     clock();
     const timer = setInterval(clock, 10000);
     try {
-      toggle(localStorage.getItem("code") === "true");
+      localStorage.removeItem("code");
     } catch {}
     function scroll() {
       setStuck(window.scrollY > 25);
@@ -101,10 +93,6 @@ export default function Header({ change }: { change: (l: Lang) => void }) {
             <i />
             {time} <span>GMT+6</span>
           </span>
-          <button className="switch" role="switch" aria-checked={code} onClick={() => toggle(!code)}>
-            <i />
-            {t("Код", "Код", "Code")}
-          </button>
           <div className="lang">
             <button
               aria-expanded={drop}
