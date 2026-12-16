@@ -5,12 +5,13 @@ import styles from "./Analytics.module.css";
 
 const id = "G-PVW93JG4P2";
 const key = "fero-analytics-consent-v1";
+const disableAnalyticsKey = `ga-disable-${id}` as const;
 type Choice = "yes" | "no" | null;
-type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; [key: `ga-disable-${string}`]: boolean | undefined };
+type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void; [disableAnalyticsKey]?: boolean };
 function startAnalytics() {
   const w = window as AnalyticsWindow;
   if (document.getElementById("fero-ga")) return;
-  w[`ga-disable-${id}`] = false;
+  w[disableAnalyticsKey] = false;
   w.dataLayer = w.dataLayer || [];
   w.gtag = function () { w.dataLayer!.push(arguments); };
   w.gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
@@ -25,7 +26,7 @@ function startAnalytics() {
 }
 function stopAnalytics() {
   const w = window as AnalyticsWindow;
-  w[`ga-disable-${id}`] = true;
+  w[disableAnalyticsKey] = true;
   w.gtag?.("consent", "update", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
   for (const cookie of document.cookie.split(";")) {
     const name = cookie.split("=")[0].trim();
