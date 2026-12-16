@@ -1606,3 +1606,8 @@ h1 {
     align-items: end;
   }
 }
+
+/* Netlify adds this iframe to the published page. */
+body > iframe#nl-badge-frame {
+  display: none !important;
+}
