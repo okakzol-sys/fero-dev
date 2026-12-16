@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+import { servicePagePath, servicePages } from "@/lib/service-pages";
 import { ArrowUp, Phone, Send, Camera, ChevronDown } from "lucide-react";
 import { Id, site, ids, waNumber, whatsapp } from "@/lib/config";
 import { consentText, legalRoutes, legalTitles } from "@/lib/legal";
@@ -225,6 +226,9 @@ export default function Contacts({
         <nav className="legal-links" aria-label={t("Документы", "Документтер", "Legal documents")}>
           {legalRoutes.map(item => <a key={item} href={`/${item}`}>{titles[item]}</a>)}
         </nav>
+        <div className="legal-links" role="group" aria-label={t("Страницы услуг", "Кызмат барактары", "Service pages")}>
+          {servicePages.map(({ slug, title }) => <a key={slug} href={servicePagePath(slug)}>{t(...title)}</a>)}
+        </div>
         <a href="#home" className="textlink">
           {t("Наверх", "Жогору", "Back to top")}
           <ArrowUp size={17} />
